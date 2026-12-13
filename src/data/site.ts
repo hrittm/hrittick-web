@@ -36,6 +36,13 @@ export const projects = [
       'A Discord bot with utilities and AI-powered features for STEM communities, including chat interactions, math problem solving, and educational resources.',
     href: undefined as string | undefined,
   },
+  {
+    name: 'failcast',
+    tag: 'AI based',
+    description:
+      'A predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig... built alongside Ayman and Ahanaf.>
+    href: 'https://failcast.vercel.app/,
+  },
 ];
 
 export const skills = [

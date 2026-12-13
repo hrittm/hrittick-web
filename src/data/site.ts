@@ -41,7 +41,7 @@ export const projects = [
     tag: 'AI based',
     description:
       'A predictive maintenance simulation, explainable AI dashboard, and ESP32 hardware rig... built alongside Ayman and Ahanaf.'
-    href: 'https://failcast.vercel.app/,
+    href: 'https://failcast.vercel.app/',
   },
 ];
 

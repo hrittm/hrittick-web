@@ -13,17 +13,21 @@ nav.top div{display:flex;gap:28px}
 nav.top a:hover,nav.top a.cur{text-decoration:underline;text-underline-offset:5px}
 .hero{min-height:78vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:40px}
 .name{font-weight:800;font-size:clamp(72px,19vw,260px);line-height:.82;letter-spacing:-.05em;position:relative;user-select:none}
-.name span{display:block}
-.name .ghost{position:absolute;inset:0;color:var(--bg);background:var(--fg);clip-path:circle(0px at var(--x,50%) var(--y,50%));transition:clip-path .35s ease}
-.hero:hover .ghost,.hero.on .ghost{clip-path:circle(150px at var(--x,50%) var(--y,50%))}
+.name .line{display:block;white-space:nowrap}
+.name .l{display:inline-block;text-align:center}
 .meta{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:36px;color:var(--mute);font-size:15px}
 .meta b{color:var(--fg);font-weight:500}
 section,article{padding:60px 0 20px}
 .menu{display:block;padding-top:70px}
 .menu a{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);font-weight:800;font-size:clamp(34px,7vw,88px);letter-spacing:-.045em;line-height:1;transition:padding .25s}
 .menu a:first-child{border-top:1px solid var(--line)}
-.menu a:hover{padding-left:20px;padding-right:20px;background:var(--fg);color:var(--bg)}
-.menu small{font-weight:300;font-size:15px;letter-spacing:0}
+.menu a{position:relative;transition:padding .3s,opacity .3s}
+.menu a::before{content:">";position:absolute;left:0;top:22px;font-weight:300;color:var(--mute);opacity:0;transform:translateX(-12px);transition:.3s}
+.menu a:hover{padding-left:.85em}
+.menu a:hover::before{opacity:1;transform:none}
+.menu:hover a:not(:hover){opacity:.3}
+.menu small{font-weight:300;font-size:15px;letter-spacing:0;color:var(--mute);transition:color .3s}
+.menu a:hover small{color:var(--fg)}
 .page-title{font-weight:800;font-size:clamp(56px,13vw,180px);letter-spacing:-.05em;line-height:.9;margin-bottom:60px}
 .about{font-size:clamp(26px,4vw,52px);line-height:1.15;letter-spacing:-.025em;max-width:22em}
 .about em{font-style:normal;color:var(--mute)}

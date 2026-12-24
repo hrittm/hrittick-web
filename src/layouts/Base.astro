@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import Background from '../components/Background.astro';
+import CursorTrail from '../components/CursorTrail.astro';
 
 interface Props { title?: string; description?: string }
 const { title, description = site.description } = Astro.props;
@@ -28,6 +30,8 @@ const canonical = new URL(path, Astro.site);
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,800&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <Background />
+    <CursorTrail />
     <div class="wrap">
       <nav class="top">
         <a href="/">hrittick.</a>

@@ -7,9 +7,9 @@ const blurbs: Record<string, string> = {
 ---
 <Base>
   <header class="hero" id="top">
-    <h1 class="name" aria-label="Hrittick">
-      <span>Hrit</span><span>tick.</span>
-      <span class="ghost" aria-hidden="true"><span>Hrit</span><span>tick.</span></span>
+    <h1 class="name" id="name" aria-label="Hrittick">
+      <span class="line" aria-hidden="true" data-t="Hrit"></span>
+      <span class="line" aria-hidden="true" data-t="tick."></span>
     </h1>
     <div class="meta">
       <span>Student [ philomath & tech-savvy ]</span>
@@ -22,23 +22,52 @@ const blurbs: Record<string, string> = {
 </Base>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('.hero')!;
-  const name = document.querySelector<HTMLElement>('.name')!;
-  function move(e: MouseEvent | TouchEvent) {
-    const r = name.getBoundingClientRect();
-    const p = 'touches' in e ? e.touches[0] : e;
-    name.style.setProperty('--x', p.clientX - r.left + 'px');
-    name.style.setProperty('--y', p.clientY - r.top + 'px');
-  }
-  hero.addEventListener('mousemove', move);
-  hero.addEventListener('touchmove', (e) => { hero.classList.add('on'); move(e); }, { passive: true });
-  hero.addEventListener('touchend', () => hero.classList.remove('on'));
+  const POOL = '01>_/{}$#';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = () => POOL[(Math.random() * POOL.length) | 0];
 
-  const c = document.getElementById('clock')!;
+  // Build one span per letter, then lock each letter's width so scrambling never shifts the layout.
+  const letters: HTMLSpanElement[] = [];
+  document.querySelectorAll<HTMLElement>('#name .line').forEach((line) => {
+    for (const ch of line.dataset.t ?? '') {
+      const s = document.createElement('span');
+      s.className = 'l';
+      s.textContent = ch;
+      s.dataset.f = ch;
+      line.append(s);
+      letters.push(s);
+    }
+  });
+  const lock = () => letters.forEach((s) => { s.style.width = ''; s.textContent = s.dataset.f ?? ''; });
+  const measure = () => { lock(); letters.forEach((s) => { s.style.width = s.getBoundingClientRect().width + 'px'; }); };
+  measure();
+  document.fonts?.ready.then(measure);
+  addEventListener('resize', measure);
+
+  function glitch(el: HTMLSpanElement, ms = 450, delay = 0) {
+    if (reduce || el.dataset.busy) return;
+    el.dataset.busy = '1';
+    const final = el.dataset.f ?? '';
+    const t0 = performance.now() + delay;
+    let last = 0;
+    const step = (now: number) => {
+      if (now < t0) return requestAnimationFrame(step);
+      if (now - t0 >= ms) { el.textContent = final; delete el.dataset.busy; return; }
+      if (now - last > 55) { el.textContent = final === '.' ? final : rand(); last = now; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  letters.forEach((s, i) => {
+    glitch(s, 500, i * 70);                       // intro: letters settle left to right
+    s.addEventListener('pointerenter', () => glitch(s));
+  });
+
+  const c = document.getElementById('clock');
   const tick = () => {
-    try {
-      c.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: c.dataset.tz });
-    } catch {}
+    if (!c) return;
+    try { c.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: c.dataset.tz }); } catch {}
   };
   tick();
   setInterval(tick, 30000);

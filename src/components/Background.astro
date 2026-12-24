@@ -1,0 +1,93 @@
+---
+---
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<style>
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  :global(.wrap){position:relative;z-index:1}
+</style>
+
+<script>
+  const cv = document.getElementById('bg') as HTMLCanvasElement | null;
+  const ctx = cv?.getContext('2d');
+  if (cv && ctx) {
+    const GAP = 28;      // space between dots
+    const RADIUS = 170;  // how far the cursor's influence reaches
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const calm = document.querySelector('.prose') ? 0.45 : 1; // softer on blog posts
+    let w = 0, h = 0, cols = 0, rows = 0;
+    const m = { x: -9999, y: -9999, sx: -9999, sy: -9999 };
+    const ripples: { x: number; y: number; r: number; life: number }[] = [];
+
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(w / GAP) + 1; rows = Math.ceil(h / GAP) + 1;
+      if (reduce) draw(0);
+    };
+
+    const draw = (t: number) => {
+      m.sx += (m.x - m.sx) * 0.15;
+      m.sy += (m.y - m.sy) * 0.15;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#fff';
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const x0 = i * GAP, y0 = j * GAP;
+          let x = x0, y = y0;
+          let a = 0.13 + (reduce ? 0 : 0.05 * Math.sin((i + j) * 0.35 + t * 0.0012));
+          let s = 1.1;
+          const dx = x0 - m.sx, dy = y0 - m.sy, d2 = dx * dx + dy * dy;
+          if (d2 < RADIUS * RADIUS) {
+            const d = Math.sqrt(d2) || 1;
+            const f = Math.pow(1 - d / RADIUS, 2);
+            x += (dx / d) * f * 26; y += (dy / d) * f * 26;
+            a += f * 0.8 * calm; s += f * 1.8;
+          }
+          for (const rp of ripples) {
+            const rx = x0 - rp.x, ry = y0 - rp.y;
+            const d = Math.sqrt(rx * rx + ry * ry) || 1;
+            const k = Math.abs(d - rp.r);
+            if (k < 50) {
+              const q = (1 - k / 50) * rp.life;
+              a += q * 0.7 * calm; s += q * 1.6;
+              x += (rx / d) * q * 10; y += (ry / d) * q * 10;
+            }
+          }
+          ctx.globalAlpha = Math.min(a, 1);
+          ctx.beginPath();
+          ctx.arc(x, y, s, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const loop = (t: number) => {
+      for (let k = ripples.length - 1; k >= 0; k--) {
+        const rp = ripples[k];
+        rp.r += 7;
+        rp.life = Math.max(0, 1 - rp.r / 650);
+        if (rp.life <= 0) ripples.splice(k, 1);
+      }
+      draw(t);
+      requestAnimationFrame(loop);
+    };
+
+    size();
+    addEventListener('resize', size);
+    if (!reduce) {
+      addEventListener('pointermove', (e) => { m.x = e.clientX; m.y = e.clientY; });
+      addEventListener('pointerdown', (e) => {
+        m.x = e.clientX; m.y = e.clientY;
+        ripples.push({ x: e.clientX, y: e.clientY, r: 0, life: 1 });
+        if (ripples.length > 4) ripples.shift();
+      });
+      addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { m.x = m.y = -9999; } });
+      document.addEventListener('pointerleave', () => { m.x = m.y = -9999; });
+      requestAnimationFrame(loop);
+    }
+  }
+</script>

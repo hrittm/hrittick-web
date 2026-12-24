@@ -1,122 +1,58 @@
-# hrittick-web
+# hrittick.
 
-Personal website — black and white, no client framework, static output. Built with [Astro](https://astro.build) and deployed on [Vercel](https://vercel.com).
+Source code for my personal website and portfolio — minimalist monochrome design, static output, zero UI frameworks.
 
 **[→ hrittick.vercel.app](https://hrittick.vercel.app)**
+
+![preview](public/image.png)
+
+---
+
+## Features
+
+- **Monochrome terminal aesthetic** — black-and-white palette with `Bricolage Grotesque` typography and zero external CSS/UI frameworks.
+- **Interactive dot-grid background** (`Background.astro`) — canvas grid with cursor repulsion, click/tap ripples, subtle idle wave, and `.prose` dimming on blog posts.
+- **Terminal cursor trail** (`CursorTrail.astro`) — `0 1 > _`-style character trail with `mix-blend-mode: difference`, disabled automatically on touch devices and when `prefers-reduced-motion` is enabled.
+- **Letter-scramble hero & terminal menu** — width-locked character scramble on load and hover, plus `>` prompt hover transitions.
+- **Markdown blog & RSS** — powered by Astro Content Collections with an auto-generated `/rss.xml` feed.
+
+---
+
+## Pages
+
+- `/` — Hero with live local clock (`Asia/Dhaka`) and navigation menu
+- `/about/` — Short bio & quick facts
+- `/work/` — Selected projects
+- `/skills/` — Tools & technologies
+- `/blog/` — Writing & notes (`/rss.xml` feed)
+- `/contact/` — Email & social links
 
 ---
 
 ## Stack
 
-| Layer | Tool |
+| Layer | Choice |
 |---|---|
-| Framework | Astro 5 (static output) |
-| Font | Bricolage Grotesque via Google Fonts |
-| Styles | Vanilla CSS (`src/styles/global.css`) |
-| Content | Astro Content Collections (Markdown blog posts) |
+| Framework | [Astro 7](https://astro.build) (static output) |
+| Styling | Vanilla CSS (`src/styles/global.css`) |
+| Content | Astro Content Collections (Markdown) |
 | RSS | `@astrojs/rss` |
-| Deploy | Vercel |
-
-No UI framework, no runtime JS beyond a live clock and a hover effect on the homepage.
-
----
-
-## Project structure
-
-```
-hrittick-web/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── content/
-│   │   └── blog/          # Markdown blog posts
-│   ├── data/
-│   │   └── site.ts        # All personal data — edit this first
-│   ├── layouts/
-│   │   └── Base.astro     # Shared HTML shell, nav, footer
-│   ├── pages/
-│   │   ├── index.astro    # Homepage (hero + menu)
-│   │   ├── about.astro
-│   │   ├── work.astro
-│   │   ├── skills.astro
-│   │   ├── blog/
-│   │   │   ├── index.astro
-│   │   │   └── [id].astro
-│   │   ├── contact.astro
-│   │   └── rss.xml.js     # RSS feed
-│   ├── styles/
-│   │   └── global.css
-│   └── content.config.ts  # Blog collection schema
-├── astro.config.mjs
-├── tsconfig.json
-└── package.json
-```
+| Font | Bricolage Grotesque (Google Fonts) |
+| Hosting | [Vercel](https://vercel.com) |
 
 ---
 
-## Getting started
+## Local development
 
 ```bash
-# Install dependencies
+git clone https://github.com/hrittm/hrittick-web.git
+cd hrittick-web
 npm install
-
-# Start dev server (http://localhost:4321)
-npm run dev
-
-# Production build → dist/
-npm run build
-
-# Preview the production build locally
-npm run preview
+npm run dev       # http://localhost:4321
+npm run build     # production build → dist/
+npm run preview   # preview dist/ locally
 ```
 
 ---
 
-## Customising your details
-
-Open [`src/data/site.ts`](src/data/site.ts). Everything lives here:
-
-- **`site`** — name, description, email, timezone, nav links, social links.
-- **`projects`** — work items shown on `/work/`. Add an optional `href` to link to a repo or live URL.
-- **`skills`** — grouped tags shown on `/skills/`.
-
----
-
-## Writing a blog post
-
-1. Create a new file in `src/content/blog/`, e.g. `src/content/blog/my-post.md`.
-2. Add the frontmatter block:
-
-```md
----
-title: "My post title"
-description: "One sentence shown in the list and in link previews."
-pubDate: 2026-10-25
----
-
-Write in Markdown here.
-```
-
-3. Commit and push — Vercel rebuilds automatically.
-
-The filename becomes the URL slug (`/blog/my-post/`).  
-Set `draft: true` in the frontmatter to hide a post while you work on it.  
-The `/rss.xml` feed updates automatically with every published post.
-
----
-
-## Deploying
-
-The site is already wired to Vercel. For a fresh deployment:
-
-1. Push this repo to GitHub.
-2. On [vercel.com](https://vercel.com) → **Add New → Project** → import the repo.
-3. Vercel detects Astro automatically. Keep the defaults and click **Deploy**.
-
-If you use a custom domain, update the `site` field in [`astro.config.mjs`](astro.config.mjs).
-
----
-
-## License
-
-[MIT](LICENSE)
+THANKS ^-^

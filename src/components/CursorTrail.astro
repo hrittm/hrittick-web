@@ -1,0 +1,83 @@
+---
+---
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<style>
+  /* "difference" blending keeps the characters visible on white areas too (they flip to black) */
+  #trail{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none;mix-blend-mode:difference}
+</style>
+
+<script>
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches; // mouse/trackpad only
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (fine && !reduce) {
+    const cv = document.getElementById('trail') as HTMLCanvasElement | null;
+    const ctx = cv?.getContext('2d');
+    if (cv && ctx) {
+      const CHARS = ['0', '1', '>', '_'];
+      const STEP = 20;                                         // pixels of movement between characters
+      const LIFE = 1100;                                       // how long a character lives (ms)
+      const MAX = 140;                                         // cap on characters at once
+      const calm = document.querySelector('.prose') ? 0.5 : 1; // fainter on blog posts
+      let w = 0, h = 0, running = false;
+      let last: { x: number; y: number } | null = null;
+      const dots: { x: number; y: number; vx: number; vy: number; c: string; s: number; t: number }[] = [];
+
+      const size = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = innerWidth; h = innerHeight;
+        cv.width = w * dpr; cv.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+      };
+
+      const spawn = (x: number, y: number) => {
+        dots.push({
+          x: x + (Math.random() - 0.5) * 12,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: 0.2 + Math.random() * 0.45,                      // slowly drifts downward
+          c: CHARS[(Math.random() * CHARS.length) | 0],
+          s: 11 + ((Math.random() * 7) | 0),
+          t: performance.now(),
+        });
+        if (dots.length > MAX) dots.shift();
+      };
+
+      const tick = (now: number) => {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = dots.length - 1; i >= 0; i--) {
+          const d = dots[i];
+          const age = (now - d.t) / LIFE;
+          if (age >= 1) { dots.splice(i, 1); continue; }
+          d.x += d.vx; d.y += d.vy;
+          ctx.globalAlpha = Math.pow(1 - age, 1.6) * 0.75 * calm;
+          ctx.font = d.s + 'px ui-monospace, Menlo, Consolas, monospace';
+          ctx.fillStyle = '#fff';
+          ctx.fillText(d.c, d.x, d.y);
+        }
+        if (dots.length) requestAnimationFrame(tick);
+        else { running = false; ctx.clearRect(0, 0, w, h); }
+      };
+
+      addEventListener('pointermove', (e) => {
+        if (last) {
+          const dx = e.clientX - last.x, dy = e.clientY - last.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist >= STEP) {
+            const n = Math.floor(dist / STEP);
+            for (let k = 1; k <= n; k++) spawn(last.x + (dx * k) / n, last.y + (dy * k) / n);
+            last = { x: e.clientX, y: e.clientY };
+          }
+        } else last = { x: e.clientX, y: e.clientY };
+        if (!running && dots.length) { running = true; requestAnimationFrame(tick); }
+      });
+      document.addEventListener('pointerleave', () => { last = null; });
+
+      size();
+      addEventListener('resize', size);
+    }
+  }
+</script>
